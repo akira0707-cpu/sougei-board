@@ -1,0 +1,281 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font-sans)}
+.wb-wrap{padding:1rem 0}
+.summary-row{display:flex;gap:8px;margin-bottom:10px}
+.sum-card{background:var(--color-background-primary);border:1px solid #c8cfc0;border-radius:7px;padding:6px 10px;flex:1;text-align:center}
+.sum-val{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.sum-lbl{font-size:11px;color:#6a7060}
+.wb{background:#f5f7f0;border:2px solid #c8cfc0;border-radius:12px;padding:12px;min-height:480px}
+.wb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.wb-title{font-size:15px;font-weight:500;color:#3a3a2e}
+.wb-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.date-row{display:flex;align-items:center;gap:5px}
+.wb-btn{background:#fff;border:1px solid #c8cfc0;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:12px;color:#3a3a2e}
+.wb-btn:hover{background:#e8ede0}
+.wb-btn.primary{background:#d8edcc;border-color:#90b870;color:#2a5010}
+.date-lbl{font-size:13px;font-weight:500;color:#3a3a2e;min-width:130px;text-align:center}
+.columns{display:grid;grid-template-columns:3fr 2fr;gap:8px;align-items:start}
+.col-header{background:#e2e8d8;border:1px solid #c0c8b0;border-radius:8px;padding:7px 6px;text-align:center;font-size:12px;font-weight:500;color:#3a3a2e;margin-bottom:6px;min-height:38px;display:flex;align-items:center;justify-content:center}
+.col-lane{min-height:360px;background:rgba(255,255,255,0.4);border:1.5px dashed #b8c0a8;border-radius:8px;padding:6px;display:flex;flex-direction:column;gap:5px;transition:background 0.15s}
+.col-lane.drag-over{background:rgba(200,220,180,0.5);border-color:#7a9a60}
+.roster-col .col-lane{background:rgba(240,242,235,0.6);border-color:#c0c8b0}
+.magnet{background:#fff;border:2px solid #b0b8a0;border-radius:8px;padding:6px 8px;cursor:grab;display:flex;align-items:flex-start;gap:6px}
+.magnet:active{cursor:grabbing;opacity:0.85}
+.magnet.absent{background:#fdf0ee;border-color:#e0a090}
+.magnet.lane-pickup{background:#eaf5e8;border-color:#7ab870}
+.mag-avatar{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;margin-top:1px}
+.mag-body{flex:1;min-width:0}
+.mag-name{font-size:12px;font-weight:500;color:#2a2a20;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mag-time-big{font-size:22px;font-weight:500;color:#1a5a10;line-height:1.2;margin-top:2px}
+.mag-note{font-size:10px;color:#7a6040;margin-top:3px;background:#fffbe8;border-radius:4px;padding:2px 4px}
+.mag-med{font-size:10px;color:#4a3090;margin-top:2px;background:#f0ecfc;border-radius:4px;padding:2px 4px}
+.badges{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.mag-badge{font-size:10px;padding:1px 5px;border-radius:4px;white-space:nowrap;font-weight:400}
+.b-contact{background:#e5d5f8;color:#5030a0}
+.b-staff{background:#e8ede0;color:#3a4a20}
+.mag-controls{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.mag-icon-btn{background:none;border:none;cursor:pointer;font-size:12px;padding:1px 3px;border-radius:4px;line-height:1;color:#888}
+.mag-icon-btn:hover{background:#e8ede0}
+.toggle-ab{font-size:11px;padding:2px 7px;border-radius:5px;cursor:pointer;border:1px solid;font-weight:500}
+.toggle-ab.off{background:#fde8e4;border-color:#e09080;color:#8a2010}
+.toggle-ab.on{background:#e8ede0;border-color:#c0c8b0;color:#3a3a2e}
+.tray{background:#e8ede0;border:1px solid #c0c8b0;border-radius:8px;padding:8px;margin-top:10px}
+.tray-title{font-size:11px;font-weight:500;color:#6a7060;margin-bottom:5px}
+.tray-row{display:flex;flex-wrap:wrap;gap:5px}
+.tray-mag{background:#fff;border:1.5px solid #b0b8a0;border-radius:6px;padding:4px 8px;cursor:grab;font-size:12px;font-weight:500;color:#2a2a20;display:flex;align-items:center;gap:4px}
+.tray-mag:active{cursor:grabbing;opacity:0.8}
+.overlay{display:none;position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.35);z-index:100;border-radius:12px;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:12px;border:1px solid #c8cfc0;padding:18px;width:320px;max-width:95%}
+.modal-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:14px}
+.form-row{margin-bottom:10px}
+.form-label{font-size:12px;color:#6a7060;margin-bottom:3px}
+.form-input{width:100%;border:1px solid #c8cfc0;border-radius:6px;padding:5px 8px;font-size:13px;color:var(--color-text-primary);background:var(--color-background-primary)}
+.modal-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:14px}
+.modal-actions button{border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer;border:1px solid #c8cfc0;background:var(--color-background-primary);color:var(--color-text-primary)}
+.modal-actions .save-btn{background:#d8edcc;border-color:#90b870;color:#2a5010}
+.modal-actions .del-btn{background:#fde8e4;border-color:#e09080;color:#8a2010;margin-right:auto}
+@media print{
+  .wb-actions,.tray,.overlay,.mag-controls{display:none!important}
+  .wb{border:1.5px solid #888;background:#fff}
+  .col-lane{border:1px dashed #aaa;background:#fff}
+  .col-header{background:#eee;border:1px solid #aaa}
+  .summary-row .sum-card{border:1px solid #aaa}
+}
+</style>
+
+<div class="wb-wrap">
+<div class="summary-row">
+  <div class="sum-card"><div class="sum-val" id="s-total">0</div><div class="sum-lbl">利用者</div></div>
+  <div class="sum-card"><div class="sum-val" id="s-m">0</div><div class="sum-lbl">お迎え済</div></div>
+  <div class="sum-card"><div class="sum-val" id="s-ab">0</div><div class="sum-lbl">欠席</div></div>
+  <div class="sum-card"><div class="sum-val" id="s-contact">0</div><div class="sum-lbl">要連絡</div></div>
+</div>
+
+<div class="wb" style="position:relative">
+  <div class="wb-header">
+    <div class="wb-title">送迎ホワイトボード</div>
+    <div class="wb-actions">
+      <div class="date-row">
+        <button class="wb-btn" onclick="changeDay(-1)">◀</button>
+        <div class="date-lbl" id="date-lbl"></div>
+        <button class="wb-btn" onclick="changeDay(1)">▶</button>
+        <button class="wb-btn primary" onclick="goToday()">今日</button>
+      </div>
+      <button class="wb-btn primary" onclick="openAdd()">＋ 利用者追加</button>
+      <button class="wb-btn" onclick="window.print()">🖨 印刷</button>
+    </div>
+  </div>
+
+  <div class="columns">
+    <div class="roster-col">
+      <div class="col-header">利用者一覧</div>
+      <div class="col-lane" id="lane-roster" ondragover="onOver(event)" ondrop="onDrop(event,'roster')"></div>
+    </div>
+    <div>
+      <div class="col-header">迎え時間</div>
+      <div class="col-lane" id="lane-pickup" ondragover="onOver(event)" ondrop="onDrop(event,'pickup')"></div>
+    </div>
+  </div>
+
+  <div class="tray">
+    <div class="tray-title">スタッフ（マグネットにドロップで担当割り当て）</div>
+    <div class="tray-row">
+      <div class="tray-mag" draggable="true" ondragstart="dragStaff(event,'田中')">🚐 田中</div>
+      <div class="tray-mag" draggable="true" ondragstart="dragStaff(event,'鈴木')">🚐 鈴木</div>
+      <div class="tray-mag" draggable="true" ondragstart="dragStaff(event,'佐藤')">🚐 佐藤</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modal-overlay" onclick="closeModalOutside(event)">
+    <div class="modal">
+      <div class="modal-title" id="modal-title">利用者を追加</div>
+      <div class="form-row">
+        <div class="form-label">氏名</div>
+        <input class="form-input" id="f-name" placeholder="例：山田 太郎">
+      </div>
+      <div class="form-row">
+        <div class="form-label">迎え時間</div>
+        <input class="form-input" id="f-pickup" placeholder="08:30" maxlength="5">
+      </div>
+      <div class="form-row">
+        <div class="form-label">備考・連絡事項</div>
+        <input class="form-input" id="f-note" placeholder="例：送迎場所の変更あり">
+      </div>
+      <div class="form-row">
+        <div class="form-label">服薬メモ</div>
+        <input class="form-input" id="f-med" placeholder="例：14時 リタリン 1錠">
+      </div>
+      <div class="form-row" style="display:flex;align-items:center;gap:10px">
+        <div class="form-label" style="margin:0">要連絡</div>
+        <input type="checkbox" id="f-contact" style="width:16px;height:16px">
+        <div class="form-label" style="margin:0 0 0 10px">欠席</div>
+        <input type="checkbox" id="f-absent" style="width:16px;height:16px">
+      </div>
+      <div class="modal-actions">
+        <button class="del-btn" id="del-btn" onclick="deleteChild()" style="display:none">削除</button>
+        <button onclick="closeModal()">キャンセル</button>
+        <button class="save-btn" onclick="saveChild()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const DAYS=['日','月','火','水','木','金','土'];
+const COLORS=[
+  {init_bg:'#B5D4F4',tc:'#0C447C'},
+  {init_bg:'#F4C0D1',tc:'#72243E'},
+  {init_bg:'#9FE1CB',tc:'#085041'},
+  {init_bg:'#FAC775',tc:'#633806'},
+  {init_bg:'#CECBF6',tc:'#3C3489'},
+  {init_bg:'#F5C4B3',tc:'#712B13'},
+  {init_bg:'#C0DD97',tc:'#27500A'},
+];
+let cur=new Date();
+let dragId=null,dragStaffName=null,editId=null,nextId=6;
+
+let children=[
+  {id:1,name:'山田 太郎',pickup:'08:30',note:'',med:'',absent:false,contact:false,staff:'',lane:'roster',ci:0},
+  {id:2,name:'佐藤 花子',pickup:'08:45',note:'送迎場所変更あり',med:'14時 リタリン 1錠',absent:false,contact:true,staff:'',lane:'roster',ci:1},
+  {id:3,name:'鈴木 一郎',pickup:'09:00',note:'',med:'',absent:true,contact:false,staff:'',lane:'roster',ci:2},
+  {id:4,name:'田中 さくら',pickup:'08:30',note:'アレルギー注意（卵）',med:'',absent:false,contact:false,staff:'',lane:'roster',ci:3},
+  {id:5,name:'伊藤 健太',pickup:'09:15',note:'',med:'帰宅前 薬あり',absent:false,contact:false,staff:'',lane:'roster',ci:4},
+];
+
+function formatDate(d){return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${DAYS[d.getDay()]}）`;}
+function changeDay(n){cur.setDate(cur.getDate()+n);render();}
+function goToday(){cur=new Date();render();}
+function getInit(name){return name?name.trim().charAt(0):'?';}
+
+function onDragStart(e,id){dragId=id;dragStaffName=null;e.dataTransfer.effectAllowed='move';}
+function dragStaff(e,name){dragStaffName=name;dragId=null;e.dataTransfer.effectAllowed='copy';}
+function onOver(e){e.preventDefault();e.currentTarget.classList.add('drag-over');}
+function onDrop(e,lane){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if(dragStaffName){
+    const t=e.target.closest('.magnet');
+    if(t){const c=children.find(x=>x.id===parseInt(t.dataset.id));if(c)c.staff=dragStaffName;render();}
+    return;
+  }
+  if(dragId!=null){
+    const c=children.find(x=>x.id===dragId);
+    if(c)c.lane=lane;
+    dragId=null;render();
+  }
+}
+document.addEventListener('dragend',()=>document.querySelectorAll('.col-lane').forEach(l=>l.classList.remove('drag-over')));
+
+function toggleAbsent(id){
+  const c=children.find(x=>x.id===id);
+  if(c){c.absent=!c.absent;if(c.absent)c.lane='roster';}
+  render();
+}
+function openEdit(id){
+  editId=id;
+  const c=children.find(x=>x.id===id);
+  document.getElementById('modal-title').textContent='利用者を編集';
+  document.getElementById('f-name').value=c.name;
+  document.getElementById('f-pickup').value=c.pickup;
+  document.getElementById('f-note').value=c.note;
+  document.getElementById('f-med').value=c.med;
+  document.getElementById('f-contact').checked=c.contact;
+  document.getElementById('f-absent').checked=c.absent;
+  document.getElementById('del-btn').style.display='inline-block';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function openAdd(){
+  editId=null;
+  document.getElementById('modal-title').textContent='利用者を追加';
+  ['f-name','f-pickup','f-note','f-med'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-contact').checked=false;
+  document.getElementById('f-absent').checked=false;
+  document.getElementById('del-btn').style.display='none';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function closeModalOutside(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+function saveChild(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name)return;
+  if(editId!=null){
+    const c=children.find(x=>x.id===editId);
+    c.name=name;
+    c.pickup=document.getElementById('f-pickup').value;
+    c.note=document.getElementById('f-note').value;
+    c.med=document.getElementById('f-med').value;
+    c.contact=document.getElementById('f-contact').checked;
+    c.absent=document.getElementById('f-absent').checked;
+    if(c.absent)c.lane='roster';
+  } else {
+    children.push({id:nextId++,name,pickup:document.getElementById('f-pickup').value||'--:--',note:document.getElementById('f-note').value,med:document.getElementById('f-med').value,contact:document.getElementById('f-contact').checked,absent:document.getElementById('f-absent').checked,staff:'',lane:'roster',ci:(nextId-1)%COLORS.length});
+  }
+  closeModal();render();
+}
+function deleteChild(){
+  if(editId==null)return;
+  children=children.filter(x=>x.id!==editId);
+  closeModal();render();
+}
+
+function renderMagnet(c, inPickup){
+  const col=COLORS[c.ci%COLORS.length];
+  let cls='magnet';
+  if(c.absent)cls+=' absent';
+  else if(inPickup)cls+=' lane-pickup';
+  let badges='';
+  if(c.contact)badges+=`<span class="mag-badge b-contact">要連絡</span>`;
+  if(c.staff)badges+=`<span class="mag-badge b-staff">🚐${c.staff}</span>`;
+  const timeBlock = inPickup
+    ? `<div class="mag-time-big">${c.pickup}</div>`
+    : '';
+  return `<div class="${cls}" draggable="true" data-id="${c.id}" ondragstart="onDragStart(event,${c.id})">
+    <div class="mag-avatar" style="background:${col.init_bg};color:${col.tc}">${getInit(c.name)}</div>
+    <div class="mag-body">
+      <div class="mag-name">${c.name}</div>
+      ${timeBlock}
+      ${c.note?`<div class="mag-note">📋 ${c.note}</div>`:''}
+      ${c.med?`<div class="mag-med">💊 ${c.med}</div>`:''}
+      ${badges?`<div class="badges">${badges}</div>`:''}
+    </div>
+    <div class="mag-controls">
+      <button class="mag-icon-btn" onclick="openEdit(${c.id})">✏️</button>
+      <button class="mag-icon-btn toggle-ab ${c.absent?'on':'off'}" onclick="toggleAbsent(${c.id})">${c.absent?'出':'欠'}</button>
+    </div>
+  </div>`;
+}
+
+function render(){
+  document.getElementById('date-lbl').textContent=formatDate(cur);
+  document.getElementById('lane-roster').innerHTML=children.filter(c=>c.lane==='roster').map(c=>renderMagnet(c,false)).join('');
+  document.getElementById('lane-pickup').innerHTML=children.filter(c=>c.lane==='pickup').map(c=>renderMagnet(c,true)).join('');
+  document.getElementById('s-total').textContent=children.length;
+  document.getElementById('s-m').textContent=children.filter(c=>c.lane==='pickup').length;
+  document.getElementById('s-ab').textContent=children.filter(c=>c.absent).length;
+  document.getElementById('s-contact').textContent=children.filter(c=>c.contact).length;
+}
+render();
+</script>
